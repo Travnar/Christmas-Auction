@@ -96,12 +96,12 @@
     }).catch(function (err) { joinErr('Could not join: ' + ((err && err.message) || err)); });
   });
 
-  /* ---------- intro rules: shown once, to a player who has just joined; the text comes from rules.html ---------- */
+  /* ---------- intro rules: shown once, to a player who has just joined; the text comes from the home page's rules summary ---------- */
   function showRules(next) {
-    fetch('rules.html').then(function (r) { if (!r.ok) throw new Error('no rules'); return r.text(); }).then(function (html) {
+    fetch('index.html').then(function (r) { if (!r.ok) throw new Error('no rules'); return r.text(); }).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html'), body = $('rulesBody');
       body.textContent = '';
-      ['gifts', 'auctioning', 'advantages', 'games'].forEach(function (id) {
+      ['how'].forEach(function (id) {
         var s = doc.getElementById(id);
         if (!s) return;
         var copy = document.importNode(s, true);
