@@ -70,7 +70,7 @@
       function create() {
         return S.set('rooms/' + code + '/names/' + key, uid).then(function () {
           return S.set('rooms/' + code + '/players/' + key, { name: name, balance: meta.startMoney || 200, joined: Date.now() });
-        }).then(function () { start(code, name); });
+        }).then(function () { showRules(function () { start(code, name); }); });
       }
       // Existing player (this device now owns the name): open their record, or rebuild it if it is missing.
       function open() {
@@ -95,6 +95,27 @@
       });
     }).catch(function (err) { joinErr('Could not join: ' + ((err && err.message) || err)); });
   });
+
+  /* ---------- intro rules: shown once, to a player who has just joined; the text comes from rules.html ---------- */
+  function showRules(next) {
+    fetch('rules.html').then(function (r) { if (!r.ok) throw new Error('no rules'); return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html'), body = $('rulesBody');
+      body.textContent = '';
+      ['gifts', 'auctioning', 'advantages', 'games'].forEach(function (id) {
+        var s = doc.getElementById(id);
+        if (!s) return;
+        var copy = document.importNode(s, true);
+        copy.removeAttribute('id');
+        Array.prototype.forEach.call(copy.querySelectorAll('a'), function (a) { a.target = '_blank'; a.rel = 'noopener'; });
+        body.appendChild(copy);
+      });
+      if (!body.children.length) throw new Error('no rules');
+      $('joinBox').hidden = true;
+      $('rulesBox').hidden = false;
+      window.scrollTo(0, 0);
+      $('rulesGo').onclick = function () { $('rulesBox').hidden = true; next(); window.scrollTo(0, 0); };
+    }).catch(function () { next(); });   // if the rules cannot load, go straight to the room
+  }
 
   /* ---------- game ---------- */
   function sub(path, fn) { S.on('rooms/' + room + '/' + path, function (v) { fn(v || null); }); }
