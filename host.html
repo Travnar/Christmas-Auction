@@ -33,6 +33,10 @@
           <p class="small">The total value of gifts each player brings.</p>
         </div>
         <div class="field">
+          <label class="check"><input type="checkbox" id="potluckIn"> Pot Luck</label>
+          <p class="small">Players can list the food or drink they&rsquo;re bringing to the party.</p>
+        </div>
+        <div class="field">
           <label for="hostCodeIn">Host code</label>
           <input id="hostCodeIn" type="text" maxlength="8" autocomplete="off" style="text-transform:uppercase;width:9em" aria-describedby="hostCodeHelp">
           <p class="small" id="hostCodeHelp">Your password for hosting. With it you can host this room from any device. Letters and numbers, 6 to 8 characters. Write it down.</p>
@@ -87,6 +91,13 @@
       <p class="small" id="poolSummary">No gifts added yet.</p>
       <div id="giftPool"></div>
       <p class="err" id="poolErr" role="alert"></p>
+    </section>
+
+    <section id="potluckBox" hidden>
+      <h2>Pot Luck</h2>
+      <p class="small" id="potluckSummary">Nothing signed up yet.</p>
+      <div id="potluckList"></div>
+      <p class="err" id="potluckErr" role="alert"></p>
     </section>
 
     <section id="ideasBox">

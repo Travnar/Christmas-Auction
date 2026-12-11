@@ -56,6 +56,23 @@
       <div id="myGifts"></div>
     </section>
 
+    <section id="potluckBox" hidden>
+      <h2>Pot Luck</h2>
+      <p class="small">Let everyone know what food or drink you&rsquo;re bringing to the party.</p>
+
+      <form id="potluckForm" class="card giftform" autocomplete="off">
+        <h3>Add a dish or drink</h3>
+        <div class="add-row">
+          <input id="potluckText" type="text" maxlength="60" placeholder="e.g. Sausage balls" aria-label="Food or drink you are bringing">
+          <button type="submit" class="alt">Add</button>
+        </div>
+        <p class="err" id="potluckMsg" role="alert"></p>
+      </form>
+
+      <h3 class="list-head">Pot Luck Menu <span class="count" id="potluckCount">0</span></h3>
+      <div id="potluckList"></div>
+    </section>
+
     <section id="ideasBox">
       <h2>Ideas</h2>
       <p class="small">Suggest gift ideas for the party.</p>

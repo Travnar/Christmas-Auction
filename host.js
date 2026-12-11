@@ -2,7 +2,7 @@
   'use strict';
   var X = window.Xmas, el = X.el;
   var S = null, uid = null, room = '';
-  var state = { players: {}, gifts: {}, ideas: {}, hosts: {}, names: {}, startMoney: 200 };
+  var state = { players: {}, gifts: {}, ideas: {}, potluck: {}, hosts: {}, names: {}, startMoney: 200 };
   var hostCode = '';
   var amounts = {};   // uid -> text typed in that row's amount box (kept across re-renders)
 
@@ -65,7 +65,7 @@
       S.get('rooms/' + code + '/meta').then(function (m) {
         if (m) { if (n < 6) return attempt(n + 1); throw new Error('Could not find a free room code. Try again.'); }
         // Meta first (it names the creator), then the host code, then the host list.
-        return S.set('rooms/' + code + '/meta', { hostUid: uid, created: Date.now(), startMoney: startMoney, giftCap: giftCap })
+        return S.set('rooms/' + code + '/meta', { hostUid: uid, created: Date.now(), startMoney: startMoney, giftCap: giftCap, potluck: $('potluckIn').checked })
           .then(function () { return S.set('rooms/' + code + '/hostCode', secret); })
           .then(function () { return S.set('rooms/' + code + '/hosts/' + uid, true); })
           .then(function () { startHost(code); });
@@ -111,6 +111,7 @@
       X.tricolor($('statMoney'), X.money(m.startMoney || 200));
       if (m.giftCap) X.tricolor($('statCap'), X.money(m.giftCap));
       else $('statCap').parentNode.hidden = true;   // older rooms have no gift cap
+      $('potluckBox').hidden = m.potluck !== true;
     }).catch(function () {});
 
     sub('players', function (v) { state.players = v || {}; renderPlayers(); renderPool(); });
@@ -118,6 +119,7 @@
     sub('hosts', function (v) { state.hosts = v || {}; renderPool(); });
     sub('names', function (v) { state.names = v || {}; renderPool(); });
     sub('ideas', function (v) { state.ideas = v || {}; renderIdeas(); renderPlayers(); });
+    sub('potluck', function (v) { state.potluck = v || {}; renderPotluck(); });
     sub('announce/all', renderAnnouncement);
   }
 
@@ -203,6 +205,7 @@
     S.set(base() + '/players/' + u + '/balance', p.balance + amt).then(function () { amounts[u] = ''; }).catch(function (e) { say('playersErr', (e && e.message) || String(e)); });
   }
   function ideasOf(u) { return Object.keys(state.ideas).filter(function (k) { return state.ideas[k].ownerUid === u; }); }
+  function potluckOf(u) { return Object.keys(state.potluck).filter(function (k) { return state.potluck[k].ownerUid === u; }); }
   function giftsOf(u) { return Object.keys(state.gifts).filter(function (k) { return state.gifts[k].ownerUid === u; }); }
 
   // Removing a player also removes every gift they added, in one update.
@@ -220,6 +223,7 @@
     upd['names/' + u] = null;   // free the name so it can be used again
     gifts.forEach(function (k) { upd['gifts/' + k] = null; });
     ideas.forEach(function (k) { upd['ideas/' + k] = null; });
+    potluckOf(u).forEach(function (k) { upd['potluck/' + k] = null; });
     S.update(base(), upd).catch(function (e) { say('playersErr', (e && e.message) || String(e)); });
   }
 
@@ -247,6 +251,25 @@
         S.remove(base() + '/gifts/' + k).catch(function (e) { say('poolErr', (e && e.message) || String(e)); });
       } });
       box.appendChild(el('div', { class: 'cardchip' + (g.status === 'sold' ? ' sold' : '') }, [info, del]));
+    });
+  }
+
+  /* ---------- pot luck: what each player is bringing; the host can remove any ---------- */
+  function renderPotluck() {
+    var box = $('potluckList'); box.textContent = '';
+    var keys = Object.keys(state.potluck).sort(function (a, b) { return state.potluck[a].ts - state.potluck[b].ts; });
+    $('potluckSummary').textContent = keys.length
+      ? keys.length + (keys.length === 1 ? ' item' : ' items') + ' signed up.'
+      : 'Nothing signed up yet.';
+    keys.forEach(function (k) {
+      var d = state.potluck[k];
+      var info = el('div', {}, [el('div', {}, [el('strong', { text: d.text })]), el('div', { class: 'small', text: 'From ' + ownerName(d) })]);
+      var del = el('button', { type: 'button', class: 'ghost', text: 'Remove', onclick: function () {
+        if (!window.confirm('Remove “' + d.text + '” from ' + ownerName(d) + '?')) return;
+        say('potluckErr', '');
+        S.remove(base() + '/potluck/' + k).catch(function (e) { say('potluckErr', (e && e.message) || String(e)); });
+      } });
+      box.appendChild(el('div', { class: 'cardchip' }, [info, del]));
     });
   }
 

@@ -8,7 +8,7 @@
         "meta": {
           ".read": "auth != null",
           ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
-          ".validate": "newData.child('hostUid').isString() && (!newData.child('startMoney').exists() || (newData.child('startMoney').isNumber() && newData.child('startMoney').val() >= 1 && newData.child('startMoney').val() <= 100000 && newData.child('startMoney').val() % 1 === 0)) && (!newData.child('giftCap').exists() || (newData.child('giftCap').isNumber() && newData.child('giftCap').val() >= 1 && newData.child('giftCap').val() <= 100000 && newData.child('giftCap').val() % 1 === 0))"
+          ".validate": "newData.child('hostUid').isString() && (!newData.child('startMoney').exists() || (newData.child('startMoney').isNumber() && newData.child('startMoney').val() >= 1 && newData.child('startMoney').val() <= 100000 && newData.child('startMoney').val() % 1 === 0)) && (!newData.child('giftCap').exists() || (newData.child('giftCap').isNumber() && newData.child('giftCap').val() >= 1 && newData.child('giftCap').val() <= 100000 && newData.child('giftCap').val() % 1 === 0)) && (!newData.child('potluck').exists() || newData.child('potluck').isBoolean())"
         },
         "players": {
           ".read": "auth != null",
@@ -42,6 +42,13 @@
                 ".validate": "newData.isBoolean()"
               }
             }
+          }
+        },
+        "potluck": {
+          ".read": "auth != null",
+          "$item": {
+            ".write": "auth != null && ((!data.exists() && root.child('rooms').child($room).child('names').child(newData.child('ownerUid').val()).val() === auth.uid) || (data.exists() && !newData.exists() && root.child('rooms').child($room).child('names').child(data.child('ownerUid').val()).val() === auth.uid))",
+            ".validate": "newData.hasChildren(['ownerUid', 'text', 'ts']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 60"
           }
         },
         "ideas": {

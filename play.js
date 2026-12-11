@@ -3,7 +3,7 @@
   var X = window.Xmas, el = X.el;
   var S = null, uid = null, room = '';
   var pid = '';   // this player's id: their name key. The database maps it to whichever device is logged in as them.
-  var state = { players: {}, gifts: {}, ideas: {}, hosts: {}, names: {} };
+  var state = { players: {}, gifts: {}, ideas: {}, potluck: {}, hosts: {}, names: {} };
   var subscribed = false;
   var annSeen = null;   // timestamp of the newest announcement already seen
 
@@ -118,6 +118,7 @@
         $('giftCap').appendChild(document.createTextNode(' Bring any mix of gifts that adds up to this in total.'));
         $('giftCap').hidden = false;
       }
+      $('potluckBox').hidden = !(m && m.potluck === true);
       renderGifts();
     }).catch(function () {});
     sub('players', function (v) {
@@ -143,6 +144,7 @@
     sub('gifts', function (v) { state.gifts = v || {}; renderGifts(); });
     sub('hosts', function (v) { state.hosts = v || {}; $('hostBack').hidden = state.hosts[uid] !== true; renderGifts(); });
     sub('ideas', function (v) { state.ideas = v || {}; renderIdeas(); });
+    sub('potluck', function (v) { state.potluck = v || {}; renderPotluck(); });
     sub('announce/all', renderAnnouncements);
   }
 
@@ -202,6 +204,40 @@
           } })
         : null;
       box.appendChild(el('div', { class: 'cardchip' + (g.status === 'sold' ? ' sold' : '') }, [info, act]));
+    });
+  }
+
+  /* ---------- pot luck: food and drink people are bringing ---------- */
+  var FOOD_IDEAS = ['Sausage balls', 'Fruitcake', 'Eggnog', 'Cheese ball', 'Sugar cookies', 'Hot cocoa', 'Mulled cider', 'Green bean casserole', 'Peppermint bark'];
+  $('potluckText').placeholder = 'e.g. ' + pick(FOOD_IDEAS);
+  function potluckMsg(t, ok) { var n = $('potluckMsg'); n.textContent = t || ''; n.className = ok ? 'ok' : 'err'; }
+
+  $('potluckForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    potluckMsg('');
+    var text = $('potluckText').value.trim().slice(0, 60);
+    if (!text) return potluckMsg('Type what you are bringing first.');
+    S.push('rooms/' + room + '/potluck', { ownerUid: pid, text: text, ts: Date.now() }).then(function () {
+      $('potluckText').value = '';
+      $('potluckText').placeholder = 'e.g. ' + pick(FOOD_IDEAS);
+      potluckMsg('Added!', true);
+    }).catch(function (err) { potluckMsg('Could not add: ' + ((err && err.message) || err)); });
+  });
+
+  function renderPotluck() {
+    var box = $('potluckList'); box.textContent = '';
+    var keys = Object.keys(state.potluck).sort(function (a, b) { return state.potluck[a].ts - state.potluck[b].ts; });
+    $('potluckCount').textContent = String(keys.length);
+    if (!keys.length) box.appendChild(el('p', { class: 'small', text: 'Nothing yet. Add what you are bringing above.' }));
+    keys.forEach(function (k) {
+      var d = state.potluck[k], mine = d.ownerUid === pid;
+      var title = [el('strong', { text: d.text })];
+      if (mine) title.push(' ', el('span', { class: 'pill', text: 'Yours' }));
+      var info = el('div', {}, [el('div', {}, title), el('div', { class: 'small', text: 'From ' + giftFrom(d) })]);
+      var act = mine ? el('button', { type: 'button', class: 'ghost', text: 'Remove', onclick: function () {
+        S.remove('rooms/' + room + '/potluck/' + k).catch(function (err) { potluckMsg('Could not remove: ' + ((err && err.message) || err)); });
+      } }) : null;
+      box.appendChild(el('div', { class: 'cardchip' }, [info, act]));
     });
   }
 
