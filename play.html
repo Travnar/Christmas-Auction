@@ -47,18 +47,23 @@
       <h2>Gifts</h2>
       <p class="capnote" id="giftCap" hidden></p>
 
-      <form id="giftForm" class="card giftform" autocomplete="off">
-        <h3>Add a gift</h3>
-        <div class="add-row">
-          <input id="giftDesc" type="text" maxlength="60" placeholder="e.g. Red Ryder BB Gun" aria-label="What is the gift?">
-          <button type="submit" class="alt">Add</button>
-        </div>
-        <label class="check"><input type="checkbox" id="giftHidden"> It&rsquo;s a wrapped mystery gift (no description needed)</label>
-        <p class="err" id="giftMsg" role="alert"></p>
-      </form>
+      <div class="subsection" id="giftsSub">
+        <h3 class="sub-title">Auction Gifts</h3>
+        <p class="small">Add the gifts you&rsquo;re bringing to the auction.</p>
 
-      <h3 class="list-head">Gifts in the Auction <span class="count" id="poolSummary">0</span></h3>
-      <div id="myGifts"></div>
+        <form id="giftForm" class="card giftform" autocomplete="off">
+          <h3>Add a gift</h3>
+          <div class="add-row">
+            <input id="giftDesc" type="text" maxlength="60" placeholder="e.g. Red Ryder BB Gun" aria-label="What is the gift?">
+            <button type="submit" class="alt">Add</button>
+          </div>
+          <label class="check"><input type="checkbox" id="giftHidden"> It&rsquo;s a wrapped mystery gift (no description needed)</label>
+          <p class="err" id="giftMsg" role="alert"></p>
+        </form>
+
+        <h3 class="list-head">Gifts in the Auction <span class="count" id="poolSummary">0</span></h3>
+        <div id="myGifts"></div>
+      </div>
 
       <div class="subsection" id="ideasBox">
         <h3 class="sub-title">Gift Ideas</h3>
