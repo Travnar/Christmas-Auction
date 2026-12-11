@@ -150,7 +150,7 @@
         joinErr('The host removed you from this room.');
         return;
       }
-      renderWallet(); renderGifts();
+      renderWallet(); renderPlayers(); renderGifts();
     });
     sub('names', function (v) {
       state.names = v || {};
@@ -173,6 +173,20 @@
   function giftFrom(g) {
     if (state.hosts[state.names[g.ownerUid]] === true) return 'Host';
     return state.players[g.ownerUid] ? state.players[g.ownerUid].name : 'a guest';
+  }
+
+  // Everyone in the room, alphabetical. Money is private, so only names are shown.
+  function renderPlayers() {
+    var box = $('playerList'); box.textContent = '';
+    var ids = Object.keys(state.players).sort(function (a, b) {
+      return state.players[a].name.toLowerCase() < state.players[b].name.toLowerCase() ? -1 : 1;
+    });
+    $('playerCount').textContent = String(ids.length);
+    ids.forEach(function (u) {
+      var title = [el('strong', { text: state.players[u].name })];
+      if (u === pid) title.push(' ', el('span', { class: 'pill', text: 'You' }));
+      box.appendChild(el('div', { class: 'cardchip' }, [el('div', {}, title)]));
+    });
   }
 
   function renderWallet() {
