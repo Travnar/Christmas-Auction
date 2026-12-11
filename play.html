@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play: Christmas Auction</title>
 <script src="theme.js?v=5"></script>
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body data-calm>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -59,6 +59,23 @@
 
       <h3 class="list-head">Gifts in the Auction <span class="count" id="poolSummary">0</span></h3>
       <div id="myGifts"></div>
+
+      <div class="subsection" id="ideasBox">
+        <h3 class="sub-title">Gift Ideas</h3>
+        <p class="small">Suggest gift ideas for the party.</p>
+
+        <form id="ideaForm" class="card giftform" autocomplete="off">
+          <h3>Add an idea</h3>
+          <div class="add-row">
+            <input id="ideaText" type="text" maxlength="80" placeholder="e.g. Leg Lamp" aria-label="Gift idea">
+            <button type="submit" class="alt">Add</button>
+          </div>
+          <p class="err" id="ideaMsg" role="alert"></p>
+        </form>
+
+        <h3 class="list-head">Ideas for the Auction <span class="count" id="ideaCount">0</span></h3>
+        <div id="ideaList"></div>
+      </div>
     </section>
 
     <section id="potluckBox" hidden>
@@ -78,23 +95,6 @@
       <div id="potluckList"></div>
     </section>
 
-    <section id="ideasBox">
-      <h2>Ideas</h2>
-      <p class="small">Suggest gift ideas for the party.</p>
-
-      <form id="ideaForm" class="card giftform" autocomplete="off">
-        <h3>Add an idea</h3>
-        <div class="add-row">
-          <input id="ideaText" type="text" maxlength="80" placeholder="e.g. Leg Lamp" aria-label="Gift idea">
-          <button type="submit" class="alt">Add</button>
-        </div>
-        <p class="err" id="ideaMsg" role="alert"></p>
-      </form>
-
-      <h3 class="list-head">Ideas for the Auction <span class="count" id="ideaCount">0</span></h3>
-      <div id="ideaList"></div>
-    </section>
-
     <section id="feedBox">
       <h2>Past Announcements</h2>
       <p class="small">The newest announcement scrolls across the banner at the top.</p>
@@ -112,6 +112,6 @@
 <script src="firebase-config.js?v=2"></script>
 <script src="app.js?v=4"></script>
 <script src="decor.js?v=14"></script>
-<script src="play.js?v=23"></script>
+<script src="play.js?v=24"></script>
 </body>
 </html>

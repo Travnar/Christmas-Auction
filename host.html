@@ -6,7 +6,7 @@
 <title>Host: Christmas Auction</title>
 <meta name="robots" content="noindex">
 <script src="theme.js?v=5"></script>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body data-calm>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -91,6 +91,12 @@
       <p class="small" id="poolSummary">No gifts added yet.</p>
       <div id="giftPool"></div>
       <p class="err" id="poolErr" role="alert"></p>
+      <div class="subsection" id="ideasBox">
+        <h3 class="sub-title">Gift Ideas</h3>
+        <p class="small" id="ideasSummary">No ideas yet.</p>
+        <div id="ideaList"></div>
+        <p class="err" id="ideasErr" role="alert"></p>
+      </div>
     </section>
 
     <section id="potluckBox" hidden>
@@ -98,13 +104,6 @@
       <p class="small" id="potluckSummary">Nothing signed up yet.</p>
       <div id="potluckList"></div>
       <p class="err" id="potluckErr" role="alert"></p>
-    </section>
-
-    <section id="ideasBox">
-      <h2>Ideas</h2>
-      <p class="small" id="ideasSummary">No ideas yet.</p>
-      <div id="ideaList"></div>
-      <p class="err" id="ideasErr" role="alert"></p>
     </section>
 
     <section id="announceBox">
@@ -158,6 +157,6 @@
 <script src="firebase-config.js?v=2"></script>
 <script src="app.js?v=4"></script>
 <script src="decor.js?v=14"></script>
-<script src="host.js?v=25"></script>
+<script src="host.js?v=26"></script>
 </body>
 </html>
